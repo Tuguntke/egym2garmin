@@ -285,7 +285,7 @@ function parseOcrTexts(texts) {
         let sets = null, reps = null, kg = null, kcal = null;
         for (let j = i + 1; j <= Math.min(i + 3, lines.length - 1); j++) {
           const l = lines[j];
-          const mStats = l.match(/(\d+)\s*Sets\b.*?(\d+)\s*Herh(?:alingen)?\.?(.*)$/i);
+          const mStats = l.match(/(\d+)\s*Sets?\b.*?(\d+)\s*Herh(?:alingen)?\.?(.*)$/i);
           if (mStats) {
             sets = parseInt(mStats[1],10); reps = parseInt(mStats[2],10);
             const tail = mStats[3];
@@ -655,7 +655,7 @@ function buildCardioFit(equipment, intervals, startUnixSec, tzOffsetSec) {
 
 
 /* ====== UI ====== */
-const APP_VERSION = '1.9.1'; // bij elke update ophogen + wijziging bijhouden in CHANGELOG.md (Drive)
+const APP_VERSION = '1.9.2'; // bij elke update ophogen + wijziging bijhouden in CHANGELOG.md (Drive)
 const $ = id => document.getElementById(id);
 const tbl = $('tbl');
 let expectedCount = null;
