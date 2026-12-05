@@ -24,7 +24,7 @@ Das Ganze läuft als eine einzige statische HTML-Seite. Es gibt kein Backend, ke
 - **Optionales Auto-Download**: "Automatisch herunterladen, wenn alles sicher erkannt wurde" unter Einstellungen aktivieren, und die App lädt die FIT-Datei(en) — inklusive Öffnen des Garmin-Connect-Imports — von selbst herunter, sobald jede Zeile sicher ist und Datum/Zeit eingetragen sind. Standardmäßig aus; ist etwas unsicher, muss weiterhin erst manuell geprüft werden.
 - **Installierbare PWA**: funktioniert nach dem ersten Gebrauch vollständig offline (zum Startbildschirm auf Android oder iPhone hinzufügen) und zeigt eine kleine Versionsnummer, damit du immer weißt, welcher Stand aktiv ist.
 - **Mehrsprachig**: Englisch (Standard), Deutsch und Niederländisch, jederzeit oben rechts umschaltbar — auch nachdem Screenshots bereits verarbeitet wurden. Die Wahl wird auf dem Gerät gespeichert.
-- **Teilen**: Sobald du eine FIT-Datei heruntergeladen hast, erscheinen auf diesem Erfolgsbildschirm ein QR-Code und ein kopierbarer Link zur Live-App, damit du sie anderen eGym-Nutzern in Sekunden weitergeben kannst.
+- **Teilen**: Tippe jederzeit oben rechts auf das QR-Symbol für einen QR-Code und Link zur Live-App, mit Installationsschritten für iPhone und Android. Derselbe QR-Code und Link erscheinen auch auf dem Erfolgsbildschirm nach einem Download, damit du sie anderen eGym-Nutzern in Sekunden weitergeben kannst.
 - **Eingebautes Feedback**: nach einem erfolgreichen Download erlauben eine Sternebewertung und ein Kommentarfeld es Testern, Feedback oder Feature-Ideen direkt per E-Mail an den Betreuer zu senden — ohne separates Formular oder Konto. Ein "App-Infos kopieren"-Button fügt Versions-/Browserdetails für Fehlermeldungen hinzu.
 
 ## Installation auf dem Handy

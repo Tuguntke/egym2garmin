@@ -122,6 +122,10 @@
     width:auto; padding:4px; }
   .howItWorksList { margin:0 0 14px; padding-left:20px; color:var(--ink); font-size:.9rem; line-height:1.6; }
   .howItWorksList li { margin-bottom:8px; }
+  .shareModalQr { text-align:center; }
+  .shareModalQr .qrWrap img { width:180px; height:180px; }
+  .installSteps { margin-top:14px; font-size:.85rem; color:var(--ink); line-height:1.5; }
+  .installSteps .osTitle { font-weight:700; color:var(--muted); margin:10px 0 2px; font-size:.8rem; }
 </style>
 </head>
 <body>
@@ -141,6 +145,9 @@
         <option value="de">DE</option>
         <option value="nl">NL</option>
       </select>
+      <button type="button" class="helpBtn" id="shareBtn" aria-label="Share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+      </button>
       <button type="button" class="helpBtn" id="helpBtn" aria-label="Help">?</button>
     </div>
     <span class="verTag" id="verTag"></span>
@@ -176,6 +183,28 @@
       <li data-i18n="howItWorksStep3">Import the FIT file into Garmin Connect; it syncs to Strava automatically if linked.</li>
     </ol>
     <a class="learnMore" href="https://github.com/Tuguntke/egym2garmin#readme" target="_blank" rel="noopener" data-i18n="learnMore">More info →</a>
+  </div>
+</div>
+
+<div class="modalOverlay hidden" id="shareModal">
+  <div class="modalSheet">
+    <div class="modalHeader">
+      <span data-i18n="shareTitle">Share this app</span>
+      <button type="button" class="modalClose" id="shareModalClose" aria-label="Close">✕</button>
+    </div>
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:12px" data-i18n="shareModalIntro">Let someone scan this code with their phone camera to open the app, then install it on their home screen.</div>
+    <div class="shareModalQr"><div class="qrWrap"><img id="shareModalQrImg" alt="QR code"></div></div>
+    <div class="shareLink">
+      <input type="text" id="shareModalUrl" value="https://tuguntke.github.io/egym2garmin/" readonly onclick="this.select()">
+      <button class="secondary inlineBtn" id="shareModalCopy" data-i18n="copyLink" style="padding:8px">Copy link</button>
+    </div>
+    <button class="hidden" id="shareModalNative" data-i18n="shareNative" style="margin-top:10px;padding:10px">Share via…</button>
+    <div class="installSteps">
+      <div class="osTitle" data-i18n="installIosTitle">iPhone / iPad</div>
+      <div data-i18n="installIosText">Open the link in Safari → tap the Share icon → "Add to Home Screen".</div>
+      <div class="osTitle" data-i18n="installAndroidTitle">Android</div>
+      <div data-i18n="installAndroidText">Open the link in Chrome → menu (⋮) → "Add to Home screen" or "Install app".</div>
+    </div>
   </div>
 </div>
 
@@ -655,7 +684,7 @@ function buildCardioFit(equipment, intervals, startUnixSec, tzOffsetSec) {
 
 
 /* ====== UI ====== */
-const APP_VERSION = '1.9.2'; // bij elke update ophogen + wijziging bijhouden in CHANGELOG.md (Drive)
+const APP_VERSION = '1.10.0'; // bij elke update ophogen + wijziging bijhouden in CHANGELOG.md (Drive)
 const $ = id => document.getElementById(id);
 const tbl = $('tbl');
 let expectedCount = null;
@@ -705,6 +734,12 @@ const I18N = {
     shareTitle: 'Share this app',
     shareCta: 'Know someone who trains with eGym? Share the app — scan the code or send the link.',
     copyLink: 'Copy link', copyLinkDone: 'Link copied!',
+    shareModalIntro: 'Let someone scan this code with their phone camera to open the app, then install it on their home screen.',
+    shareNative: 'Share via…', shareText: 'Turn your eGym workouts into Garmin activities:',
+    installIosTitle: 'iPhone / iPad',
+    installIosText: 'Open the link in Safari → tap the Share icon → "Add to Home Screen".',
+    installAndroidTitle: 'Android',
+    installAndroidText: 'Open the link in Chrome → menu (⋮) → "Add to Home screen" or "Install app".',
     feedbackTitle: 'Feedback',
     feedbackIntro: "How's it working for you? Ideas for new features are welcome too.",
     feedbackPlaceholder: 'Your feedback or ideas…', feedbackSend: 'Send feedback',
@@ -752,6 +787,12 @@ const I18N = {
     shareTitle: 'App teilen',
     shareCta: 'Kennst du jemanden, der mit eGym trainiert? Teile die App — Code scannen oder Link senden.',
     copyLink: 'Link kopieren', copyLinkDone: 'Link kopiert!',
+    shareModalIntro: 'Lass jemanden diesen Code mit der Handykamera scannen, um die App zu öffnen, und sie dann zum Startbildschirm hinzufügen.',
+    shareNative: 'Teilen über…', shareText: 'Deine eGym-Trainings als Garmin-Aktivität:',
+    installIosTitle: 'iPhone / iPad',
+    installIosText: 'Link in Safari öffnen → Teilen-Symbol → „Zum Home-Bildschirm“.',
+    installAndroidTitle: 'Android',
+    installAndroidText: 'Link in Chrome öffnen → Menü (⋮) → „Zum Startbildschirm hinzufügen“ oder „App installieren“.',
     feedbackTitle: 'Feedback',
     feedbackIntro: 'Wie läuft\'s für dich? Ideen für neue Funktionen sind auch willkommen.',
     feedbackPlaceholder: 'Dein Feedback oder deine Ideen…', feedbackSend: 'Feedback senden',
@@ -799,6 +840,12 @@ const I18N = {
     shareTitle: 'Deel deze app',
     shareCta: 'Ken je iemand die met eGym traint? Deel de app — scan de code of stuur de link.',
     copyLink: 'Link kopiëren', copyLinkDone: 'Link gekopieerd!',
+    shareModalIntro: 'Laat iemand deze code scannen met de camera van z\'n telefoon om de app te openen, en zet hem daarna op het beginscherm.',
+    shareNative: 'Delen via…', shareText: 'Zet je eGym-trainingen om in Garmin-activiteiten:',
+    installIosTitle: 'iPhone / iPad',
+    installIosText: 'Open de link in Safari → tik op het deel-icoon → "Zet op beginscherm".',
+    installAndroidTitle: 'Android',
+    installAndroidText: 'Open de link in Chrome → menu (⋮) → "Toevoegen aan startscherm" of "App installeren".',
     feedbackTitle: 'Feedback',
     feedbackIntro: 'Hoe bevalt de app? Tips voor nieuwe features zijn ook welkom.',
     feedbackPlaceholder: 'Je feedback of ideeën…', feedbackSend: 'Feedback versturen',
@@ -1181,6 +1228,29 @@ $('copyLinkBtn').addEventListener('click', async () => {
   catch (e) { $('shareUrl').select(); try { document.execCommand('copy'); } catch (e2) {} }
   btn.textContent = t('copyLinkDone');
   setTimeout(() => { btn.textContent = t('copyLink'); }, 1800);
+});
+
+// ---------- share modal (QR altijd bereikbaar via header) ----------
+$('shareModalQrImg').src = document.querySelector('#shareCard .qrWrap img').src;
+if (navigator.share) $('shareModalNative').classList.remove('hidden');
+function openShareModal() { $('shareModal').classList.remove('hidden'); }
+function closeShareModal() { $('shareModal').classList.add('hidden'); }
+$('shareBtn').addEventListener('click', openShareModal);
+$('shareModalClose').addEventListener('click', closeShareModal);
+$('shareModal').addEventListener('click', ev => { if (ev.target === $('shareModal')) closeShareModal(); });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && !$('shareModal').classList.contains('hidden')) closeShareModal();
+});
+$('shareModalCopy').addEventListener('click', async () => {
+  const btn = $('shareModalCopy');
+  try { await navigator.clipboard.writeText($('shareModalUrl').value); }
+  catch (e) { $('shareModalUrl').select(); try { document.execCommand('copy'); } catch (e2) {} }
+  btn.textContent = t('copyLinkDone');
+  setTimeout(() => { btn.textContent = t('copyLink'); }, 1800);
+});
+$('shareModalNative').addEventListener('click', async () => {
+  try { await navigator.share({ title: 'eGym → Garmin', text: t('shareText'), url: $('shareModalUrl').value }); }
+  catch (e) { /* geannuleerd door gebruiker */ }
 });
 
 // ---------- feedback ----------

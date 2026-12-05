@@ -24,7 +24,7 @@ Het geheel draait als één statische HTML-pagina. Er is geen backend, geen inlo
 - **Optioneel automatisch downloaden**: zet "Automatisch downloaden zodra alles met vertrouwen herkend is" aan onder Instellingen, en de app downloadt de FIT-bestanden — inclusief het openen van de Garmin Connect-import — vanzelf zodra elke regel zeker is en datum/tijd zijn ingevuld. Staat standaard uit; bij onzekere regels moet je nog steeds eerst zelf controleren.
 - **Installeerbare PWA**: werkt na eerste gebruik volledig offline (zet 'm op je beginscherm op Android of iPhone) en toont een klein versienummer zodat je altijd weet welke build actief is.
 - **Meertalig**: Engels (standaard), Duits en Nederlands, op elk moment te wisselen rechtsboven — ook nadat screenshots al verwerkt zijn. De keuze wordt onthouden op het toestel.
-- **Delen**: zodra je een FIT-bestand hebt gedownload, verschijnen op dat successcherm een QR-code en een kopieerbare link naar de live app, zodat je 'm in een paar seconden aan een andere eGym-gebruiker kunt doorgeven.
+- **Delen**: tik op elk moment op het QR-icoon rechtsboven voor een QR-code en link naar de live app, met installatiestappen voor iPhone en Android. Dezelfde QR-code en link verschijnen ook op het successcherm na een download, zodat je 'm in een paar seconden aan een andere eGym-gebruiker kunt doorgeven.
 - **Ingebouwde feedback**: na een geslaagde download laten een sterrenbeoordeling en een opmerkingenveld testers feedback of featuretips rechtstreeks per e-mail naar de beheerder sturen — zonder apart formulier of account. Een knop "App-info kopiëren" voegt versie-/browserdetails toe voor bugmeldingen.
 
 ## Installeren op je telefoon

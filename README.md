@@ -24,7 +24,7 @@ The whole thing runs as a single static HTML page. There is no backend, no login
 - **Optional auto-download**: turn on "Auto-download when everything is recognized with confidence" under Settings and the app downloads the FIT file(s) — and opens Garmin Connect import — on its own as soon as every row is confident and the date/time are filled in. Off by default; anything uncertain still needs a manual check first.
 - **Installable PWA**: works fully offline after first use (add it to your home screen on Android or iPhone) and shows a small version tag so you always know which build you're on.
 - **Multilingual**: English (default), German and Dutch, switchable from the top-right corner at any time — even after screenshots have already been processed. Your choice is remembered on the device.
-- **Share it**: once you've downloaded a FIT file, a QR code and a copyable link to the live app appear on that success screen, so you can hand it to another eGym user in seconds.
+- **Share it**: tap the QR icon top-right at any time for a QR code and link to the live app, with install steps for iPhone and Android. The same QR code and link also appear on the success screen after a download, so you can hand it to another eGym user in seconds.
 - **Feedback built in**: after a successful download, a star rating and a comment box let testers send feedback or feature ideas straight to the maintainer by email — no separate form or account needed. A "copy app info" button adds version/browser details for bug reports.
 
 ## Installing on your phone

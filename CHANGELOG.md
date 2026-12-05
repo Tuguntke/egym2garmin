@@ -4,6 +4,18 @@ Bij elke update van de app komt hier een nieuw blokje bij: wat is toegevoegd,
 veranderd, verwijderd, en welke bugs zijn opgelost. Het huidige versienummer
 staat rechtsboven in de app (bijv. "v1.6.0").
 
+## v1.10.0 — 2026-12-05
+
+### Toegevoegd
+- QR-knop in de header (naast "?"), altijd bereikbaar. Opent een venster
+  "Deel deze app" met een QR-code naar de live app, de link met
+  "Link kopiëren", een "Delen via…"-knop (alleen als het toestel dat
+  ondersteunt) en korte installatie-instructies voor iPhone/iPad (Safari)
+  en Android (Chrome). Voorheen verscheen de QR-code pas na een geslaagde
+  FIT-download.
+
+---
+
 ## v1.9.2 — 2026-10-18
 
 ### Opgelost
