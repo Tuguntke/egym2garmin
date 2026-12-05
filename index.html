@@ -401,7 +401,49 @@ function parseCardioOcr(texts) {
     }
     if (intervals.length) devices[deviceKey].push(...intervals);
   }
+
+  // Cardio-regels uit de overzichtslijst ("Details van de training"), bv.
+  //   "Treadmill"       + "5 min 3 s • 0,49 km • 24 kcal"
+  //   "Bike Ergometer"  + "10 min • 4,12 km • 63 kcal"
+  // Alleen gebruikt voor apparaten waarvoor geen detailscherm is gevonden (anders dubbel).
+  const summary = parseCardioSummary(texts);
+  for (const key of Object.keys(summary)) {
+    if (!devices[key].length) devices[key].push(...summary[key]);
+  }
   return devices;
+}
+
+const CARDIO_SUMMARY_NAMES = [
+  { key: 'loopband',     re: /\b(?:treadmill|loopband|laufband)\b/i },
+  { key: 'fiets',        re: /\b(?:bike|ergometer|fiets|hometrainer|fahrrad)\b/i },
+  { key: 'crosstrainer', re: /\b(?:cross\s*trainer|elliptical|crosstrainer)\b/i },
+];
+// "[<u> h] [<m> min] [<s> s] • <km> km • <kcal> kcal" (OCR maakt van "•" vaak "*", "+", "«" of "-")
+const CARDIO_SUMMARY_STATS_RE =
+  /(?:(\d+)\s*(?:h|u|uur|std)\.?\s+)?(?:(\d+)\s*min\.?\s*)?(?:(\d+)\s*s\b)?\D{0,5}?(\d+(?:[.,]\d+)?)\s*km\b(?:\D{0,5}?(\d+)\s*kcal)?/i;
+
+function parseCardioSummary(texts) {
+  const out = { crosstrainer: [], loopband: [], fiets: [] };
+  const seen = new Set();
+  for (const text of texts) {
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    for (let i = 0; i < lines.length; i++) {
+      if (/EGYM/i.test(lines[i])) continue; // krachtapparaten
+      const dev = CARDIO_SUMMARY_NAMES.find(d => d.re.test(lines[i]));
+      if (!dev) continue;
+      for (let j = i + 1; j <= Math.min(i + 2, lines.length - 1); j++) {
+        const m = lines[j].match(CARDIO_SUMMARY_STATS_RE);
+        if (!m || (!m[1] && !m[2] && !m[3])) continue;
+        const durationSec = (m[1] ? +m[1] * 3600 : 0) + (m[2] ? +m[2] * 60 : 0) + (m[3] ? +m[3] : 0);
+        const km = parseFloat(m[4].replace(',', '.'));
+        const kcal = m[5] ? parseInt(m[5], 10) : 0;
+        const key = [dev.key, durationSec, km, kcal].join('|'); // overlappende screenshots
+        if (!seen.has(key)) { seen.add(key); out[dev.key].push({ durationSec, km, kcal }); }
+        break;
+      }
+    }
+  }
+  return out;
 }
 
 // apparaat → FIT sport/sub_sport (geverifieerd tegen echte Garmin/Strava-sync)
@@ -631,6 +673,7 @@ function buildCardioFit(equipment, intervals, startUnixSec, tzOffsetSec) {
   const totalS = intervals.reduce((a, iv) => a + iv.durationSec, 0);
   const totalKm = intervals.reduce((a, iv) => a + iv.km, 0);
   const totalM = totalKm * 1000;
+  const totalKcal = intervals.reduce((a, iv) => a + (iv.kcal || 0), 0);
   const endUnixSec = startUnixSec + totalS;
 
   const w = new FitWriter();
@@ -661,6 +704,7 @@ function buildCardioFit(equipment, intervals, startUnixSec, tzOffsetSec) {
       [2, 'uint32', fitTime(tStart)],
       [7, 'uint32', iv.durationSec * 1000], [8, 'uint32', iv.durationSec * 1000],
       [9, 'uint32', Math.round(segM * 100)],
+      [11, 'uint16', Math.round(iv.kcal || 0)],
       [13, 'uint16', Math.round(speed * 1000)],
       [254, 'uint16', i],
     ]);
@@ -672,6 +716,7 @@ function buildCardioFit(equipment, intervals, startUnixSec, tzOffsetSec) {
     [5, 'enum', sp.sport], [6, 'enum', sp.subSport],
     [7, 'uint32', totalS * 1000], [8, 'uint32', totalS * 1000],
     [9, 'uint32', Math.round(totalM * 100)],
+    [11, 'uint16', Math.round(totalKcal)],
     [14, 'uint16', totalS > 0 ? Math.round((totalM / totalS) * 1000) : 0],
     [25, 'uint16', 0], [26, 'uint16', intervals.length],
   ]);
@@ -684,7 +729,7 @@ function buildCardioFit(equipment, intervals, startUnixSec, tzOffsetSec) {
 
 
 /* ====== UI ====== */
-const APP_VERSION = '1.10.0'; // bij elke update ophogen + wijziging bijhouden in CHANGELOG.md (Drive)
+const APP_VERSION = '1.11.0'; // bij elke update ophogen + wijziging bijhouden in CHANGELOG.md (Drive)
 const $ = id => document.getElementById(id);
 const tbl = $('tbl');
 let expectedCount = null;
@@ -876,7 +921,7 @@ function refreshDynamicI18n() {
     const key = box.dataset.device;
     box.querySelector('h3').textContent = t('device_' + key);
     const ths = box.querySelectorAll('table.cardioTbl th');
-    if (ths.length === 5) { ths[0].textContent = t('thIdx'); ths[1].textContent = t('thMin'); ths[2].textContent = t('thSec'); ths[3].textContent = t('thKm'); }
+    if (ths.length === 6) { ths[0].textContent = t('thIdx'); ths[1].textContent = t('thMin'); ths[2].textContent = t('thSec'); ths[3].textContent = t('thKm'); ths[4].textContent = t('thKcal'); }
     box.querySelector('.addCiv').textContent = t('addInterval');
     box.querySelector('.makeCardioFit').textContent = t('makeFit');
   });
@@ -969,6 +1014,9 @@ async function runOcr(fileList) {
     window.__lastOcrTexts = texts;
     const parsed = parseOcrTexts(texts);
     const cardioDevices = parseCardioOcr(texts);
+    // "X Oefeningen" telt cardio-apparaten uit de lijst mee; die staan niet in de krachttabel
+    const nSummaryCardio = Object.values(parseCardioSummary(texts)).reduce((a, arr) => a + arr.length, 0);
+    if (parsed.expectedCount !== null) parsed.expectedCount = Math.max(0, parsed.expectedCount - nSummaryCardio);
     const nCardio = Object.values(cardioDevices).reduce((a, arr) => a + (arr.length ? 1 : 0), 0);
     showResult(parsed, cardioDevices);
     const bits = [];
@@ -1063,7 +1111,7 @@ function addCardioDeviceBlock(deviceKey, label, intervals) {
   box.innerHTML =
     `<h3>${t('device_' + deviceKey)}</h3>
      <table class="cardioTbl">
-       <thead><tr><th>${t('thIdx')}</th><th>${t('thMin')}</th><th>${t('thSec')}</th><th>${t('thKm')}</th><th></th></tr></thead>
+       <thead><tr><th>${t('thIdx')}</th><th>${t('thMin')}</th><th>${t('thSec')}</th><th>${t('thKm')}</th><th>${t('thKcal')}</th><th></th></tr></thead>
        <tbody></tbody>
      </table>
      <div class="btnrow">
@@ -1072,7 +1120,7 @@ function addCardioDeviceBlock(deviceKey, label, intervals) {
      </div>
      <div class="cardioSummary"></div>`;
   const tbody = box.querySelector('tbody');
-  const addRowTo = (iv = { durationSec: 0, km: 0 }) => {
+  const addRowTo = (iv = { durationSec: 0, km: 0, kcal: 0 }) => {
     const min = Math.floor(iv.durationSec / 60), sec = iv.durationSec % 60;
     const tr = document.createElement('tr');
     tr.innerHTML =
@@ -1080,6 +1128,7 @@ function addCardioDeviceBlock(deviceKey, label, intervals) {
        <td class="num"><input inputmode="numeric" class="civ-min" value="${min}"></td>
        <td class="num"><input inputmode="numeric" class="civ-sec" value="${sec}"></td>
        <td class="num"><input inputmode="decimal" class="civ-km" value="${iv.km}"></td>
+       <td class="num"><input inputmode="numeric" class="civ-kcal" value="${iv.kcal || 0}"></td>
        <td class="del">✕</td>`;
     tr.querySelector('.del').addEventListener('click', () => { tr.remove(); renumber(); });
     tbody.appendChild(tr);
@@ -1097,7 +1146,8 @@ function addCardioDeviceBlock(deviceKey, label, intervals) {
         const min = parseInt(tr.querySelector('.civ-min').value, 10) || 0;
         const sec = parseInt(tr.querySelector('.civ-sec').value, 10) || 0;
         const km = parseFloat((tr.querySelector('.civ-km').value || '0').replace(',', '.')) || 0;
-        return { durationSec: min * 60 + sec, km };
+        const kcal = parseInt(tr.querySelector('.civ-kcal').value, 10) || 0;
+        return { durationSec: min * 60 + sec, km, kcal };
       }).filter(iv => iv.durationSec > 0);
       if (!ivs.length) throw new Error(t('noIntervals'));
       const [y, mo, da] = $('dat').value.split('-').map(Number);

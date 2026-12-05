@@ -4,6 +4,25 @@ Bij elke update van de app komt hier een nieuw blokje bij: wat is toegevoegd,
 veranderd, verwijderd, en welke bugs zijn opgelost. Het huidige versienummer
 staat rechtsboven in de app (bijv. "v1.6.0").
 
+## v1.11.0 — 2026-12-05
+
+### Toegevoegd
+- Cardio-apparaten in de oefeningenlijst ("Details van de training") worden
+  nu herkend, bv. "Treadmill — 5 min 3 s • 0,49 km • 24 kcal" en
+  "Bike Ergometer — 10 min • 4,12 km • 63 kcal". Voorheen werden alleen de
+  aparte detailschermen van Loopband/Fiets/Crosstrainer gelezen en vielen
+  deze regels weg. Treadmill → loopband, Bike/Ergometer → fiets,
+  Cross Trainer/Elliptical → crosstrainer.
+- Calorieën van cardio-apparaten gaan nu mee in het FIT-bestand (nieuwe
+  kolom "kcal" in de cardiotabel, aanpasbaar).
+
+### Opgelost
+- "X Oefeningen" telt cardio-apparaten mee; de waarschuwing over het aantal
+  krachtoefeningen trekt die er nu vanaf, zodat er geen onterechte melding
+  meer komt (en auto-download niet meer onnodig geblokkeerd wordt).
+
+---
+
 ## v1.10.0 — 2026-12-05
 
 ### Toegevoegd
