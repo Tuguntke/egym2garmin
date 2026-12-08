@@ -86,6 +86,9 @@
   .tagline { color:var(--muted); font-size:.82rem; font-weight:500; margin:2px 0 6px; }
   .learnMore { color:var(--accent2); font-size:.82rem; text-decoration:none; font-weight:600; }
   .learnMore:hover { text-decoration:underline; }
+  .contactBox { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+  .contactTitle { font-weight:700; font-size:.9rem; margin-bottom:4px; }
+  .contactIntro { font-size:.82rem; color:var(--muted); margin-bottom:10px; }
   .sectionTitle { font-weight:700; margin-bottom:10px; font-size:.9rem; color:var(--muted); }
   .qrWrap { background:#fff; border-radius:10px; padding:10px; display:inline-block; margin-bottom:12px; line-height:0; }
   .qrWrap img { display:block; width:140px; height:140px; }
@@ -183,6 +186,12 @@
       <li data-i18n="howItWorksStep3">Import the FIT file into Garmin Connect; it syncs to Strava automatically if linked.</li>
     </ol>
     <a class="learnMore" href="https://github.com/Tuguntke/egym2garmin#readme" target="_blank" rel="noopener" data-i18n="learnMore">More info →</a>
+    <div class="contactBox">
+      <div class="contactTitle" data-i18n="contactTitle">Questions, problems or ideas?</div>
+      <div class="contactIntro" data-i18n="contactIntro">Email the maker.</div>
+      <button type="button" class="secondary inlineBtn" id="contactBtn" data-i18n="contactEmail" style="padding:10px;margin-bottom:8px">Email the maker</button>
+      <a class="learnMore" href="https://github.com/Tuguntke/egym2garmin/issues" target="_blank" rel="noopener" data-i18n="contactIssues">Or report it on GitHub →</a>
+    </div>
   </div>
 </div>
 
@@ -729,7 +738,7 @@ function buildCardioFit(equipment, intervals, startUnixSec, tzOffsetSec) {
 
 
 /* ====== UI ====== */
-const APP_VERSION = '1.11.0'; // bij elke update ophogen + wijziging bijhouden in CHANGELOG.md (Drive)
+const APP_VERSION = '1.12.0'; // bij elke update ophogen + wijziging bijhouden in CHANGELOG.md (Drive)
 const $ = id => document.getElementById(id);
 const tbl = $('tbl');
 let expectedCount = null;
@@ -740,6 +749,10 @@ function openGarminImport() { try { window.open(GARMIN_IMPORT_URL, '_blank', 'no
 const I18N = {
   en: {
     tagline: 'Your eGym workouts, straight into Garmin.', learnMore: 'How it works →',
+    contactTitle: 'Questions, problems or ideas?',
+    contactIntro: 'Email the maker. App details (version, browser, language) are added to the email so problems are easier to fix; you can see and change everything before sending.',
+    contactEmail: 'Email the maker', contactIssues: 'Or report it on GitHub →',
+    contactSubject: 'eGym→Garmin question (v{version})', contactBody: 'Describe your question or problem here:',
     autoDownloadLabel: 'Auto-download when everything is recognized with confidence',
     dropText: 'Tap to upload eGym screenshots, or drag them here',
     howItWorksTitle: 'How it works',
@@ -793,6 +806,10 @@ const I18N = {
   },
   de: {
     tagline: 'Deine eGym-Workouts, direkt in Garmin.', learnMore: 'So funktioniert\'s →',
+    contactTitle: 'Fragen, Probleme oder Ideen?',
+    contactIntro: 'Schreib dem Entwickler eine E-Mail. App-Infos (Version, Browser, Sprache) werden angehängt, damit Probleme leichter zu lösen sind; du siehst und änderst alles vor dem Senden.',
+    contactEmail: 'E-Mail an den Entwickler', contactIssues: 'Oder auf GitHub melden →',
+    contactSubject: 'eGym→Garmin Frage (v{version})', contactBody: 'Beschreibe hier deine Frage oder dein Problem:',
     autoDownloadLabel: 'Automatisch herunterladen, wenn alles sicher erkannt wurde',
     dropText: 'Tippen, um eGym-Screenshots hochzuladen, oder hierher ziehen',
     howItWorksTitle: 'So funktioniert\'s',
@@ -846,6 +863,10 @@ const I18N = {
   },
   nl: {
     tagline: 'Jouw eGym-trainingen, direct in Garmin.', learnMore: 'Zo werkt het →',
+    contactTitle: 'Vragen, problemen of ideeën?',
+    contactIntro: 'Mail de maker. App-gegevens (versie, browser, taal) worden aan de mail toegevoegd, zodat problemen makkelijker op te lossen zijn. Je ziet en wijzigt alles voordat je verstuurt.',
+    contactEmail: 'Mail de maker', contactIssues: 'Of meld het op GitHub →',
+    contactSubject: 'eGym→Garmin vraag (v{version})', contactBody: 'Beschrijf hier je vraag of probleem:',
     autoDownloadLabel: 'Automatisch downloaden zodra alles met vertrouwen herkend is',
     dropText: 'Tik om eGym-screenshots te uploaden of sleep ze hierheen',
     howItWorksTitle: 'Zo werkt het',
@@ -1322,13 +1343,24 @@ $('sendFeedback').addEventListener('click', () => {
   window.location.href = `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
 });
 
-$('copyInfoBtn').addEventListener('click', async () => {
-  const info = [
+function appInfo() {
+  return [
     `eGym→Garmin v${APP_VERSION}`,
     `Language: ${lang}`,
     `Installed (standalone): ${window.matchMedia('(display-mode: standalone)').matches}`,
     `User agent: ${navigator.userAgent}`,
   ].join('\n');
+}
+
+// Contact via het help-venster: altijd bereikbaar, ook als herkenning of download mislukt.
+$('contactBtn').addEventListener('click', () => {
+  const subject = t('contactSubject', { version: APP_VERSION });
+  const body = [t('contactBody'), '', '', '---', appInfo()].join('\n');
+  window.location.href = `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+});
+
+$('copyInfoBtn').addEventListener('click', async () => {
+  const info = appInfo();
   try { await navigator.clipboard.writeText(info); } catch (e) {}
   const btn = $('copyInfoBtn');
   btn.textContent = t('feedbackCopyInfoDone');

@@ -4,6 +4,17 @@ Bij elke update van de app komt hier een nieuw blokje bij: wat is toegevoegd,
 veranderd, verwijderd, en welke bugs zijn opgelost. Het huidige versienummer
 staat rechtsboven in de app (bijv. "v1.6.0").
 
+## v1.12.0 — 2026-12-08
+
+### Toegevoegd
+- Contact altijd bereikbaar: het help-venster (het "?" rechtsboven) heeft nu
+  een blok "Vragen, problemen of ideeën?" met de knop "Mail de maker" en een
+  link naar de GitHub-issues. De mail bevat al de app-versie, browser en taal.
+  Voorheen kon je de maker alleen bereiken via de feedbackkaart, en die
+  verschijnt pas na een geslaagde download; wie vastliep, zag hem nooit.
+
+---
+
 ## v1.11.0 — 2026-12-05
 
 ### Toegevoegd

@@ -50,7 +50,10 @@ Eenmaal geïnstalleerd opent hij volledig scherm zoals een gewone app en blijft 
 
 Zodra je een FIT-bestand hebt gedownload, verschijnt onder de importstap een kaart **Deel deze app** met een QR-code die naar de live app-link wijst, plus de link zelf met een "Link kopiëren"-knop. Laat de QR-code zien aan een andere eGym-gebruiker, of stuur de link rechtstreeks door.
 
-## Feedback
+## Contact en feedback
+
+**Loop je vast, heb je een vraag of een idee?** Tik op elk moment rechtsboven op het **?** en kies **Mail de maker**. Dat opent een e-mail waarin app-versie, browser en taal al zijn ingevuld; je ziet en wijzigt alles voordat je verstuurt. Je kunt ook [een issue op GitHub aanmaken](https://github.com/Tuguntke/egym2garmin/issues) (daarvoor heb je een GitHub-account nodig).
+
 
 Op datzelfde successcherm staat ook een **Feedback**-kaart: beoordeel de app met 1–5 sterren en/of schrijf een opmerking of featuretip, tik daarna op **Feedback versturen** — dat opent een vooringevulde e-mail naar de beheerder, er wordt niets automatisch verzameld. Meld je een bug, tik dan eerst op **App-info kopiëren** en plak dat in de e-mail, zodat versie, browser en taal meegestuurd worden.
 
